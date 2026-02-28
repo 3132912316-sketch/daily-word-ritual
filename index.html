@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>Daily Word Ritual</title>
+<style>
+body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f5f5f3;
+    text-align: center;
+    padding: 40px;
+}
+.container {
+    max-width: 700px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+h1 {
+    font-weight: 500;
+}
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #2e2e2e;
+    color: white;
+    cursor: pointer;
+}
+button:hover {
+    background: #555;
+}
+textarea {
+    width: 90%;
+    height: 100px;
+    margin: 10px 0;
+    padding: 10px;
+}
+.word {
+    font-size: 28px;
+    margin: 20px 0;
+}
+.prompt {
+    font-size: 14px;
+    color: #666;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Daily Word Ritual</h1>
+
+    <select id="category">
+        <option value="emotion">情绪</option>
+        <option value="humanities">人文社科</option>
+        <option value="history">历史</option>
+        <option value="nature">自然</option>
+    </select>
+
+    <br>
+    <button onclick="generateWord()">随机抽取一个词</button>
+
+    <div class="word" id="wordDisplay"></div>
+    <div class="prompt" id="promptDisplay"></div>
+
+    <h3>你的想法</h3>
+    <textarea id="yourThought"></textarea>
+
+    <h3>她的想法</h3>
+    <textarea id="herThought"></textarea>
+
+    <br>
+    <button onclick="saveThoughts()">保存今天的记录</button>
+</div>
+
+<script>
+const words = {
+    emotion: ["焦虑", "失望", "伤心", "开心", "喜悦", "嫉妒", "安全感", "羞耻", "温柔"],
+    humanities: ["自由", "权力", "身份", "他者", "归属", "孤独", "亲密", "责任"],
+    history: ["革命", "迁徙", "帝国", "边界", "记忆", "废墟", "启蒙"],
+    nature: ["山脉", "河流", "风", "森林", "岩石", "雨", "星空"]
+};
+
+const prompts = [
+    "这个词让你想到什么画面？",
+    "你最近一次体验到这个词是什么时候？",
+    "你害怕这个词，还是向往它？",
+    "它在我们关系里存在吗？",
+    "如果它是一种天气，会是什么？"
+];
+
+function generateWord() {
+    const category = document.getElementById("category").value;
+    const wordList = words[category];
+    const randomWord = wordList[Math.floor(Math.random() * wordList.length)];
+    const randomPrompt = prompts[Math.floor(Math.random() * prompts.length)];
+
+    document.getElementById("wordDisplay").innerText = randomWord;
+    document.getElementById("promptDisplay").innerText = randomPrompt;
+
+    localStorage.setItem("todayWord", randomWord);
+    localStorage.setItem("todayPrompt", randomPrompt);
+}
+
+function saveThoughts() {
+    const yourThought = document.getElementById("yourThought").value;
+    const herThought = document.getElementById("herThought").value;
+    const word = document.getElementById("wordDisplay").innerText;
+
+    localStorage.setItem("thought_" + word + "_you", yourThought);
+    localStorage.setItem("thought_" + word + "_her", herThought);
+
+    alert("保存成功 🌙");
+}
+</script>
+
+</body>
+</html>
