@@ -2,120 +2,217 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<title>Daily Word Ritual</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Between Words</title>
+
 <style>
 body {
     font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-    background: #f5f5f3;
+    background: #0f0f12;
+    color: #e8e8ea;
     text-align: center;
-    padding: 40px;
+    padding: 40px 20px;
 }
+
 .container {
-    max-width: 700px;
+    max-width: 720px;
     margin: auto;
-    background: white;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
 }
+
 h1 {
     font-weight: 500;
 }
-button {
-    padding: 10px 20px;
+
+select, button {
+    padding: 10px 18px;
     margin: 10px;
-    border: none;
     border-radius: 8px;
-    background: #2e2e2e;
+    border: none;
+    font-size: 14px;
+}
+
+select {
+    background: #1c1c22;
     color: white;
+}
+
+button {
+    background: white;
+    color: black;
     cursor: pointer;
 }
-button:hover {
-    background: #555;
-}
-textarea {
-    width: 90%;
-    height: 100px;
-    margin: 10px 0;
-    padding: 10px;
-}
+
 .word {
-    font-size: 28px;
-    margin: 20px 0;
+    font-size: 36px;
+    margin-top: 30px;
 }
+
 .prompt {
     font-size: 14px;
+    color: #aaa;
+    margin-bottom: 30px;
+}
+
+textarea {
+    width: 100%;
+    height: 120px;
+    margin: 10px 0 20px 0;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background: #1c1c22;
+    color: white;
+    resize: none;
+}
+
+.history {
+    margin-top: 60px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.history-entry {
+    border-top: 1px solid #333;
+    padding: 15px 0;
+}
+
+.date {
+    color: #888;
+    font-size: 12px;
+}
+
+footer {
+    margin-top: 40px;
+    font-size: 12px;
     color: #666;
 }
 </style>
 </head>
+
 <body>
 
 <div class="container">
-    <h1>Daily Word Ritual</h1>
+    <h1>Between Words</h1>
 
     <select id="category">
         <option value="emotion">情绪</option>
         <option value="humanities">人文社科</option>
         <option value="history">历史</option>
         <option value="nature">自然</option>
+        <option value="philosophy">哲学</option>
+        <option value="objects">物品</option>
     </select>
 
     <br>
-    <button onclick="generateWord()">随机抽取一个词</button>
+    <button onclick="generateWord()">抽取今日词汇</button>
 
     <div class="word" id="wordDisplay"></div>
     <div class="prompt" id="promptDisplay"></div>
 
-    <h3>你的想法</h3>
-    <textarea id="yourThought"></textarea>
+    <h3>liao’s</h3>
+    <textarea id="liaoThought"></textarea>
 
-    <h3>她的想法</h3>
-    <textarea id="herThought"></textarea>
+    <h3>xuan’s</h3>
+    <textarea id="xuanThought"></textarea>
 
-    <br>
-    <button onclick="saveThoughts()">保存今天的记录</button>
+    <button onclick="saveThoughts()">保存今天</button>
+
+    <div class="history">
+        <h2>历史记录</h2>
+        <div id="historyContainer"></div>
+    </div>
+
+    <footer>
+        Talk,Love。
+    </footer>
 </div>
 
 <script>
+
+// 词库
 const words = {
-    emotion: ["焦虑", "失望", "伤心", "开心", "喜悦", "嫉妒", "安全感", "羞耻", "温柔"],
-    humanities: ["自由", "权力", "身份", "他者", "归属", "孤独", "亲密", "责任"],
-    history: ["革命", "迁徙", "帝国", "边界", "记忆", "废墟", "启蒙"],
-    nature: ["山脉", "河流", "风", "森林", "岩石", "雨", "星空"]
+emotion:["焦虑","失望","伤心","开心","喜悦","嫉妒","安全感","羞耻","温柔","愤怒","孤独","释然","紧张","期待","不安","感动","怨恨","平静","热情","疲惫","依赖","怀疑","勇气","脆弱","满足"],
+humanities:["自由","权力","身份","他者","归属","亲密","责任","信任","欲望","公平","边界","主体","凝视","语言","阶层","秩序","规则","意义","异化","记忆","想象","选择","控制","共鸣","结构"],
+history:["革命","迁徙","帝国","边界","废墟","启蒙","战争","殖民","传统","断裂","复兴","仪式","神话","王朝","联盟","灾难","改革","流亡","发现","变革","纪念","遗产","抵抗","重建","年代"],
+nature:["山脉","河流","风","森林","岩石","雨","星空","沙漠","湖泊","海洋","苔藓","雪","火山","云","树根","种子","泥土","月亮","潮汐","极光","雾","峡谷","岛屿","草原","冰川"],
+philosophy:["存在","虚无","时间","偶然","必然","意识","真实","幻象","主体","边界","间隙","秩序","混沌","命运","自由意志","荒谬","沉默","意义生产","观看","经验","感知","断裂","流动","可能性","生成"],
+objects:["雨伞","笔","眼泪","芒果","镜子","钥匙","手表","窗帘","鞋子","围巾","灯","纸张","照片","戒指","门","椅子","床","杯子","手机","耳机","信封","书","火柴","水壶","地图","背包","硬币","玻璃","石头","口红","香水","毛衣","日记本","相机","剪刀","锁","面包","咖啡","月光","影子","行李箱","围栏","电梯","雨滴","花","沙子","邮票","项链","信号"]
 };
 
 const prompts = [
-    "这个词让你想到什么画面？",
-    "你最近一次体验到这个词是什么时候？",
-    "你害怕这个词，还是向往它？",
-    "它在我们关系里存在吗？",
-    "如果它是一种天气，会是什么？"
+"这个词让你想到什么画面？",
+"你最近一次体验到它是什么时候？",
+"你害怕它，还是向往它？",
+"它在我们之间存在吗？",
+"如果它是一种天气，会是什么？",
+"它更接近光，还是影子？",
+"你会主动靠近它吗？",
+"它在你童年出现过吗？",
+"如果它是一种颜色，会是什么？",
+"它有没有改变过你？",
+"你希望对方如何面对它？",
+"它让你更靠近世界还是远离？",
+"如果它是一段音乐，会是什么节奏？",
+"它属于过去、现在还是未来？",
+"你会为它付出什么？",
+"它是否塑造了你的一部分？",
+"它在你身体的哪个位置？",
+"如果一起面对它，会不同吗？",
+"它是流动的还是固定的？",
+"如果它消失了，你会怀念吗？"
 ];
 
 function generateWord() {
-    const category = document.getElementById("category").value;
-    const wordList = words[category];
-    const randomWord = wordList[Math.floor(Math.random() * wordList.length)];
-    const randomPrompt = prompts[Math.floor(Math.random() * prompts.length)];
+const category = document.getElementById("category").value;
+const wordList = words[category];
+const randomWord = wordList[Math.floor(Math.random() * wordList.length)];
+const randomPrompt = prompts[Math.floor(Math.random() * prompts.length)];
 
-    document.getElementById("wordDisplay").innerText = randomWord;
-    document.getElementById("promptDisplay").innerText = randomPrompt;
-
-    localStorage.setItem("todayWord", randomWord);
-    localStorage.setItem("todayPrompt", randomPrompt);
+document.getElementById("wordDisplay").innerText = randomWord;
+document.getElementById("promptDisplay").innerText = randomPrompt;
 }
 
 function saveThoughts() {
-    const yourThought = document.getElementById("yourThought").value;
-    const herThought = document.getElementById("herThought").value;
-    const word = document.getElementById("wordDisplay").innerText;
+const date = new Date().toLocaleDateString();
+const word = document.getElementById("wordDisplay").innerText;
+const prompt = document.getElementById("promptDisplay").innerText;
+const liao = document.getElementById("liaoThought").value;
+const xuan = document.getElementById("xuanThought").value;
 
-    localStorage.setItem("thought_" + word + "_you", yourThought);
-    localStorage.setItem("thought_" + word + "_her", herThought);
+if (!word) return alert("请先抽取词汇");
 
-    alert("保存成功 🌙");
+const entry = { date, word, prompt, liao, xuan };
+
+let history = JSON.parse(localStorage.getItem("history")) || [];
+history.unshift(entry);
+
+localStorage.setItem("history", JSON.stringify(history));
+
+renderHistory();
+alert("已存档 🌙");
 }
+
+function renderHistory() {
+const container = document.getElementById("historyContainer");
+container.innerHTML = "";
+
+let history = JSON.parse(localStorage.getItem("history")) || [];
+
+history.forEach(item => {
+container.innerHTML += `
+<div class="history-entry">
+<div class="date">${item.date}</div>
+<strong>${item.word}</strong>
+<div style="color:#888;margin-bottom:8px;">${item.prompt}</div>
+<div><b>liao’s:</b> ${item.liao}</div>
+<div><b>xuan’s:</b> ${item.xuan}</div>
+</div>
+`;
+});
+}
+
+window.onload = renderHistory;
+
 </script>
 
 </body>
